@@ -35,7 +35,7 @@ docker compose down -v     # dừng và xóa dữ liệu Postgres
 keycloak-lab/
 ├── docker-compose.yml
 ├── .env.example
-├── keycloak/import/   # realm-export.json, tự import khi khởi động
+├── keycloak/import/   # lab-realm.json, tự import khi khởi động
 ├── apps/              # cấu hình Grafana, Gitea (SSO)
 ├── logging/           # Loki + Alloy
 ├── attack/            # script Hydra (chỉ dùng trong lab)
