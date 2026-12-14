@@ -64,6 +64,8 @@ services:
       GF_AUTH_GENERIC_OAUTH_TOKEN_URL: http://keycloak:8080/realms/lab/protocol/openid-connect/token
       GF_AUTH_GENERIC_OAUTH_API_URL: http://keycloak:8080/realms/lab/protocol/openid-connect/userinfo
       GF_AUTH_SIGNOUT_REDIRECT_URL: http://keycloak:8080/realms/lab/protocol/openid-connect/logout?client_id=grafana&post_logout_redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Flogin
+      GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_PATH: "contains(roles[*], 'admin') && 'Admin' || 'Viewer'"
+      GF_AUTH_GENERIC_OAUTH_ALLOW_ASSIGN_GRAFANA_ADMIN: "true"
     ports:
       - "3000:3000"
     volumes:
