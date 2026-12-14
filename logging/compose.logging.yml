@@ -13,6 +13,12 @@ services:
       KC_SPI_EVENTS_LISTENER__JBOSS_LOGGING__SUCCESS_LEVEL: info
       KC_SPI_EVENTS_LISTENER__JBOSS_LOGGING__ERROR_LEVEL: warn
 
+  grafana:
+    volumes:
+      - ./logging/grafana/datasource.yml:/etc/grafana/provisioning/datasources/keycloak-loki.yml:ro
+      - ./logging/grafana/dashboard-provider.yml:/etc/grafana/provisioning/dashboards/keycloak.yml:ro
+      - ./logging/keycloak-dashboard.json:/var/lib/grafana/dashboards/keycloak.json:ro
+
   alloy:
     image: grafana/alloy:v1.22.1
     command: ['run', '/etc/alloy/config.alloy']
