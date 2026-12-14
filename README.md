@@ -24,6 +24,13 @@ curl http://localhost:9000/health/ready
 - `curl`: trả về `"status": "UP"`.
 - Giao diện quản trị: http://localhost:8080 (tài khoản lấy trong `.env`).
 
+### Cấu hình OIDC cho Gitea (chạy 1 lần sau `docker compose up -d`)
+Trên Windows, thêm `127.0.0.1 keycloak` vào `C:\Windows\System32\drivers\etc\hosts`, sau đó chạy:
+```powershell
+docker exec -u git gitea gitea admin user create --admin --username gitea-admin --password ChangeMe_Gitea123 --email admin@lab.local --must-change-password=false
+docker exec -u git gitea gitea admin auth add-oauth --name keycloak --provider openidConnect --key gitea --secret e17vP7kNhrZVBg1rEBB1Ae3EGOZriPWW --auto-discover-url http://keycloak:8080/realms/lab/.well-known/openid-configuration
+```
+
 ## Dừng / xóa sạch
 ```bash
 docker compose down        # dừng, giữ dữ liệu
