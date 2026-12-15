@@ -60,23 +60,19 @@ foreach ($row in $rows) {
     $name = $row.Username
     if (-not $PSCmdlet.ShouldProcess("$Realm/$name", "Provision disabled account with role $($row.Role)")) { continue }
 
-    $user = Find-LabUser $name
-    if (-not $user) {
-        $body = @{
-            username = $name
-            enabled = $false
-            attributes = @{ labProvisioningRole = @($row.Role) }
-        } | ConvertTo-Json -Depth 4 -Compress
-        Invoke-RestMethod @request -Uri "$base/users" -Method Post -ContentType 'application/json' -Body $body | Out-Null
-        $user = Find-LabUser $name
-    }
-    if (-not $user -or -not $user.id) { throw "User '$name' could not be read after provisioning." }
-    if ($user.enabled -or ($user.attributes.labProvisioningRole -join ',') -cne $row.Role) {
+    if (Find-LabUser $name) {
         Write-Warning "Skipped existing account '$name'."
         continue
     }
 
-    $mappingUrl = "$base/users/$($user.id)/role-mappings/realm"
+    $body = @{ username = $name; enabled = $false } | ConvertTo-Json -Compress
+    $created = Invoke-WebRequest @request -UseBasicParsing -Uri "$base/users" -Method Post -ContentType 'application/json' -Body $body
+    $location = [string]($created.Headers['Location'] | Select-Object -First 1)
+    if ($location -notmatch '/users/([0-9a-fA-F-]{36})/?$') {
+        throw "Account '$name' was created disabled. Check it in Keycloak before assigning a role."
+    }
+
+    $mappingUrl = "$base/users/$($Matches[1])/role-mappings/realm"
     $role = $roles[$row.Role]
     $current = Invoke-RestMethod @request -Uri $mappingUrl -Method Get
     if ($role.id -cnotin $current.id) {
