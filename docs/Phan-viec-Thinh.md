@@ -43,3 +43,14 @@ In Grafana, use the provisioned **Keycloak Loki** data source and **Keycloak log
 | After validation | Thinh | Reviewed configuration, PR, and redacted screenshots or logs. |
 
 Keycloak skips startup import when the realm already exists. Use a separate test environment or fresh test volume to verify startup import. [Keycloak realm import and export](https://www.keycloak.org/server/importExport)
+
+## Bulk provisioning of lab accounts
+
+Prepare a local CSV with the columns `Username,Role`. Use `viewer` for ordinary test accounts. The `admin` role requires `-AllowAdminRole`.
+
+```powershell
+.\scripts\New-LabUsers.ps1 -CsvPath .\lab-users.csv -WhatIf
+.\scripts\New-LabUsers.ps1 -CsvPath .\lab-users.csv -Server https://keycloak:8443
+```
+
+Use the HTTPS address once the team switches to HTTPS and its certificate is trusted by your machine. For the local HTTP lab, omit `-Server` to use the loopback endpoint. Supply a short-lived Keycloak Admin API access token at the hidden prompt. The script creates disabled accounts, verifies realm role assignments, and can resume role assignment for its own staged accounts. Set credentials and enable the accounts in Keycloak when they are ready for use. [Keycloak Admin REST API](https://www.keycloak.org/docs-api/26.4.7/rest-api/)
