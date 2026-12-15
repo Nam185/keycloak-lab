@@ -24,11 +24,11 @@ Read this file and `README.md` before changing anything. It is written so that a
 | RBAC: Keycloak role `admin` → Grafana Admin, `viewer` → Grafana Viewer | Done | Nam | Grafana → Administration → Users shows the roles |
 | HTTPS (self-signed) on Keycloak | Done | Nam | Browser shows a trusted lock on `https://keycloak:8443` |
 | Clean-machine re-run, final README | To do | Nam | |
-| Keycloak event logging + Loki + Grafana Alloy, dashboard/alert for failed logins | To do | **Thịnh** | |
-| Hydra brute-force scenario (`attack/`), logs and screenshots | To do | **Thịnh** | |
-| Bulk user/role provisioning script (`scripts/`) | To do | **Thịnh** | |
-| TCVN 11930:2017 mapping table (`docs/`) | To do | **Thịnh** | |
-| Screenshots/evidence for MFA, password policy, brute force | To do | **Thịnh** | |
+| Keycloak login events with Alloy, Loki and Grafana | Verified | **Thịnh** | [Grafana failed-login panel](docs/evidence/BC-07-Grafana-failed-logins.png) |
+| Temporary lockout and recovery | Verified | **Thịnh** | [Manual validation and evidence](docs/evidence/scenario-5.4-manual.md) |
+| Bulk user/role provisioning script | Verified over HTTPS | **Thịnh** | [Script and usage](docs/Phan-viec-Thinh.md#bulk-provisioning-of-lab-accounts) |
+| TCVN 11930:2017 mapping table | Draft complete, level provisional | **Thịnh** | [Mapping and evidence](docs/evidence/TCVN-mapping.md) |
+| Password policy, MFA, lockout and logging evidence | Results recorded | **Thịnh** | [Evidence index](docs/evidence/README.md) |
 
 ## 3. Rules for the realm file (most important)
 
@@ -71,7 +71,6 @@ Never:
 - Always use `https://keycloak:8443` for Keycloak, never `localhost`. Port 8080 (plain HTTP) is not published. The hosts entry `127.0.0.1 keycloak` is required (see README). Mixing the two names breaks SSO cookies and token exchange.
 - Inside containers, `localhost` means the container itself. Containers reach each other by service name (`keycloak`, `grafana`, `gitea`, `postgres`) on the network `keycloak-lab`.
 - Grafana `admin` / `admin123` is the local break-glass account; normal users sign in with Keycloak.
-- Attack tools (Hydra) must run only inside the Docker network `keycloak-lab`.
 
 ## 6. Hints for the remaining tasks
 
@@ -80,11 +79,9 @@ Never:
 - Keycloak then writes events such as `LOGIN_ERROR` to its container log. Add `loki` and `grafana/alloy` services; Alloy reads Docker container logs (mount `/var/run/docker.sock`) and ships them to Loki; add Loki as a Grafana data source.
 - Goal: a Grafana panel or alert showing failed logins per user over time.
 
-**Hydra (Thịnh):**
-- The browser login form uses dynamic URLs (session code, execution id), which makes a plain `http-post-form` attack unreliable.
-- A simpler target is the token endpoint with the password grant: `https://keycloak:8443/realms/lab/protocol/openid-connect/token`. This needs a client with **Direct access grants** enabled (create a dedicated lab client, e.g. `bruteforce-demo`, which is a realm change). Brute-force detection also applies to this endpoint.
-- Evidence: Hydra output, Keycloak event `LOGIN_ERROR` / user temporarily locked, the Grafana panel.
-- Note the security trade-off in the report: enabling direct access grants is for the lab demo only.
+**Temporary lockout (Thịnh)**
+
+Follow the [manual HTTPS validation procedure](docs/evidence/scenario-5.4-manual.md). The [evidence record](docs/evidence/BC-04-HTTPS-lockout-recovery.md) covers temporary lockout, Loki events, and subsequent recovery.
 
 **TCVN 11930:2017 mapping (Thịnh):** columns: clause (number + English summary) → Keycloak configuration (where in the admin console) → evidence (screenshot file in `docs/`, log line).
 
@@ -102,4 +99,4 @@ Never:
 | 7. Limitations, evaluation, future work | Nam |
 | 8. Conclusion, references | Nam |
 
-Scenario ownership for chapter 5: Nam: SSO + centralized logout, RBAC. Thịnh: password policy, brute force with Hydra, MFA, logging.
+Scenario ownership for chapter 5: Nam: SSO + centralized logout, RBAC. Thịnh: password policy, temporary lockout and recovery, MFA, logging.
