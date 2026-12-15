@@ -54,3 +54,5 @@ Prepare a local CSV with the columns `Username,Role`. Use `viewer` for ordinary 
 ```
 
 Use the HTTPS address once the team switches to HTTPS and its certificate is trusted by your machine. For the local HTTP lab, omit `-Server` to use the loopback endpoint. Supply a short-lived Keycloak Admin API access token at the hidden prompt. The script creates disabled accounts, verifies realm role assignments, and skips usernames that already exist. If role assignment fails, inspect the disabled account and finish the mapping in Keycloak before enabling it. Set credentials and enable the accounts in Keycloak when they are ready for use. [Keycloak Admin REST API](https://www.keycloak.org/docs-api/26.4.7/rest-api/)
+
+HTTPS verification passed against the isolated preview of the HTTPS branch (f200658). Windows PowerShell validated the lab certificate and issuer at `https://keycloak:8443/realms/lab`. The script created two disabled test accounts with the `viewer` realm role, skipped the existing `bob` account, and created no duplicates when the same CSV was rerun. This run covered Keycloak and PostgreSQL.
