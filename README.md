@@ -104,8 +104,6 @@ From the repository root, start the lab with the logging overlay:
 docker compose -f docker-compose.yml -f logging/compose.logging.yml up -d
 ```
 
-For a Windows-only local run with loopback Keycloak port bindings, add `-f ../compose.local.yml` before the logging overlay when that file is available.
-
 Grafana provisions the Loki data source and the **Keycloak login monitoring** dashboard automatically. In Explore, run `{app="keycloak"} |= "LOGIN"` after signing in to confirm ingestion.
 
 The realm export applies on first import. An existing PostgreSQL volume keeps its current realm data, so validate new realm imports using a separate disposable lab database.

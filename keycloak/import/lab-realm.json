@@ -497,9 +497,7 @@
         }
       ],
       "disableableCredentialTypes": [],
-      "requiredActions": [
-        "UPDATE_PASSWORD"
-      ],
+      "requiredActions": [],
       "realmRoles": [
         "default-roles-lab",
         "admin"
@@ -553,9 +551,7 @@
         }
       ],
       "disableableCredentialTypes": [],
-      "requiredActions": [
-        "UPDATE_PASSWORD"
-      ],
+      "requiredActions": [],
       "realmRoles": [
         "default-roles-lab",
         "viewer"
