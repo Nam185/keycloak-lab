@@ -1,0 +1,13 @@
+# Demo evidence for scenarios 5.3–5.6
+
+| Scenario | Evidence | Observed result |
+| --- | --- | --- |
+| 5.3 Password policy | [BC-03](BC-03-password-policy-live.md) | Six invalid password cases and password reuse rejected in realm `lab`. |
+| 5.4 Temporary lockout | [BC-04](BC-04-HTTPS-lockout-recovery.md) | Manual HTTPS lab test. Five invalid passwords, five responses during lockout, and a successful recovery login. |
+| 5.5 Conditional MFA | Operator observation | The admin test account completed TOTP sign-in. The viewer test account signed in without a TOTP prompt. |
+| 5.6 Centralized logging | [BC-04](BC-04-HTTPS-lockout-recovery.md) and [BC-07](BC-07-HTTPS-Loki-panel.md) | Loki returned ten matching errors in the lockout run. The Grafana one-minute chart peaked at ten on 15 December 2026. The earlier BC-07 snapshot covers a separate window with no failed test events. |
+| HTTPS SSO | [Observed browser flow](HTTPS-SSO-evidence.md) | Grafana and Gitea shared the Keycloak HTTPS browser session. |
+
+The lockout run was performed interactively. Dashboard and application screenshots are recorded in the Codex conversation. This package contains sanitized text records and a rendered log extract.
+
+[Manual procedure for scenario 5.4](scenario-5.4-manual.md)

@@ -103,7 +103,6 @@ keycloak-lab/
 ├── .env.example
 ├── keycloak/import/   # lab-realm.json, imported at startup
 ├── logging/           # Loki + Alloy (planned)
-├── attack/            # Hydra brute-force scripts, lab use only (planned)
 ├── scripts/           # user provisioning, realm export/import (planned)
 └── docs/              # screenshots, evidence, TCVN 11930 mapping (planned)
 ```
