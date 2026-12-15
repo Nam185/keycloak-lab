@@ -2,8 +2,8 @@
 param(
     [Parameter(Mandatory)]
     [string]$CsvPath,
-    [uri]$Server = 'http://127.0.0.1:8080',
-    [ValidateSet('lab', 'lab-thinh')]
+    [uri]$Server = 'https://keycloak:8443',
+    [ValidateSet('lab')]
     [string]$Realm = 'lab',
     [securestring]$AccessToken,
     [switch]$AllowAdminRole
