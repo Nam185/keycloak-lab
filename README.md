@@ -84,11 +84,45 @@ On Windows PowerShell, use `curl.exe` instead of `curl`.
 | `admin` / `admin123` | Grafana local admin | break-glass account |
 | `gitea-admin` | Gitea local admin | created by the setup command above |
 
+## Keycloak login monitoring
+Start the lab with the logging overlay (Alloy + Loki):
+```powershell
+docker compose -f docker-compose.yml -f logging/compose.logging.yml up -d
+```
+Keycloak sends its event log over syslog to Alloy, which forwards it to Loki with the label `app=keycloak` (31-day retention). Grafana provisions the **Keycloak Loki** data source and the **Keycloak login monitoring** dashboard automatically. In Explore, run `{app="keycloak"} |= "LOGIN"` after signing in to confirm ingestion.
+
+## Scripts
+All scripts run in PowerShell from the repository root against `https://keycloak:8443` and need a trusted lab certificate.
+
+**Realm security settings** (`scripts/Set-LabRealmSecurity.ps1`): applies and verifies the password policy, SSO session timeouts and brute-force detection through the Admin REST API.
+```powershell
+.\scripts\Set-LabRealmSecurity.ps1 -Mode Plan
+.\scripts\Set-LabRealmSecurity.ps1 -Mode Apply
+.\scripts\Set-LabRealmSecurity.ps1 -Mode Check
+```
+
+**Bulk user provisioning** (`scripts/New-LabUsers.ps1`): creates disabled accounts from a CSV (`Username,Role`) and assigns the realm role. `admin` requires `-AllowAdminRole`. Get a short-lived admin token from realm `master` with the `admin-cli` client:
+```powershell
+Copy-Item .\scripts\lab-users.example.csv .\lab-users.csv
+.\scripts\New-LabUsers.ps1 -CsvPath .\lab-users.csv -WhatIf
+$server = 'https://keycloak:8443'
+$credential = Get-Credential -Message 'Keycloak master administrator'
+$tokenResponse = Invoke-RestMethod -Uri "$server/realms/master/protocol/openid-connect/token" -Method Post -ContentType 'application/x-www-form-urlencoded' -Body @{ grant_type = 'password'; client_id = 'admin-cli'; username = $credential.UserName; password = $credential.GetNetworkCredential().Password }
+$accessToken = ConvertTo-SecureString $tokenResponse.access_token -AsPlainText -Force
+.\scripts\New-LabUsers.ps1 -CsvPath .\lab-users.csv -Server $server -AccessToken $accessToken
+```
+Set passwords and enable the accounts in Keycloak when they are ready for use.
+
 ## Updating the realm configuration
-Whenever you change settings in the Keycloak admin console:
-1. `git pull` first.
-2. Make the change, export realm `lab` to `keycloak/import/lab-realm.json`.
-3. Commit and open a pull request.
+`keycloak/import/lab-realm.json` holds the whole realm and is imported only when the realm does not exist yet (an existing PostgreSQL volume keeps its data). After changing settings in the admin console, export the realm with Keycloak stopped:
+```bash
+docker compose stop keycloak
+docker compose run --name keycloak-realm-export --no-deps keycloak export --realm lab --users same_file --file /tmp/lab-realm.json
+docker cp keycloak-realm-export:/tmp/lab-realm.json keycloak/import/lab-realm.json
+docker rm keycloak-realm-export
+docker compose start keycloak
+```
+Review the JSON for credentials before committing. Test a new import with `docker compose down -v`.
 
 ## Stop / reset
 ```bash
@@ -102,22 +136,11 @@ keycloak-lab/
 ├── docker-compose.yml
 ├── .env.example
 ├── keycloak/import/   # lab-realm.json, imported at startup
-├── logging/           # Loki + Alloy (planned)
-├── scripts/           # user provisioning, realm export/import (planned)
-└── docs/              # screenshots, evidence, TCVN 11930 mapping (planned)
+├── logging/           # Alloy + Loki overlay, Grafana data source and dashboard
+├── scripts/           # realm security settings, bulk user provisioning
+└── docs/evidence/     # test records, screenshots, TCVN 11930 mapping, scenario 5.4 procedure
 ```
 
 ## Security note
 Client secrets and passwords in this repository are lab-only values. In production they must be kept out of version control (environment files or a secrets manager), and Keycloak must run in production mode behind HTTPS.
 
-## Keycloak login monitoring
-
-From the repository root, start the lab with the logging overlay:
-
-```powershell
-docker compose -f docker-compose.yml -f logging/compose.logging.yml up -d
-```
-
-Grafana provisions the Loki data source and the **Keycloak login monitoring** dashboard automatically. In Explore, run `{app="keycloak"} |= "LOGIN"` after signing in to confirm ingestion.
-
-The realm export applies on first import. An existing PostgreSQL volume keeps its current realm data, so validate new realm imports using a separate disposable lab database.
