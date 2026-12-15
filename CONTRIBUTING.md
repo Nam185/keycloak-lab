@@ -24,11 +24,11 @@ Read this file and `README.md` before changing anything. It is written so that a
 | RBAC: Keycloak role `admin` → Grafana Admin, `viewer` → Grafana Viewer | Done | Nam | Grafana → Administration → Users shows the roles |
 | HTTPS (self-signed) on Keycloak | Done | Nam | Browser shows a trusted lock on `https://keycloak:8443` |
 | Clean-machine re-run, final README | To do | Nam | |
-| Keycloak event logging + Loki + Grafana Alloy, dashboard/alert for failed logins | To do | **Thịnh** | |
+| Keycloak login events with Alloy, Loki and Grafana | Verified | **Thịnh** | [Grafana failed-login panel](docs/evidence/BC-07-Grafana-failed-logins.png) |
 | Temporary lockout and recovery | Verified | **Thịnh** | [Manual validation and evidence](docs/evidence/scenario-5.4-manual.md) |
-| Bulk user/role provisioning script (`scripts/`) | To do | **Thịnh** | |
-| TCVN 11930:2017 mapping table (`docs/`) | To do | **Thịnh** | |
-| Screenshots/evidence for MFA, password policy, brute force | To do | **Thịnh** | |
+| Bulk user/role provisioning script | Verified over HTTPS | **Thịnh** | [Script and usage](docs/Phan-viec-Thinh.md#bulk-provisioning-of-lab-accounts) |
+| TCVN 11930:2017 mapping table | Draft complete, level provisional | **Thịnh** | [Mapping and evidence](docs/evidence/TCVN-mapping.md) |
+| Password policy, MFA, lockout and logging evidence | Results recorded | **Thịnh** | [Evidence index](docs/evidence/README.md) |
 
 ## 3. Rules for the realm file (most important)
 
