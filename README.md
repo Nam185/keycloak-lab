@@ -32,7 +32,7 @@ All containers share the Docker network `keycloak-lab`.
 cp .env.example .env
 docker compose up -d
 ```
-Keycloak takes about 30–60 seconds to become ready. The realm `lab` (users, roles, OIDC clients) is imported automatically from `keycloak/import/realm-export.json`.
+Keycloak takes about 30–60 seconds to become ready. The realm `lab` (users, roles, OIDC clients) is imported automatically from `keycloak/import/lab-realm.json`.
 
 ### One-time Gitea setup
 Run once after the first `docker compose up -d`:
@@ -72,7 +72,7 @@ On Windows PowerShell, use `curl.exe` instead of `curl`.
 ## Updating the realm configuration
 Whenever you change settings in the Keycloak admin console:
 1. `git pull` first.
-2. Make the change, export realm `lab` to `keycloak/import/realm-export.json`.
+2. Make the change, export realm `lab` to `keycloak/import/lab-realm.json`.
 3. Commit and open a pull request.
 
 ## Stop / reset
@@ -86,7 +86,7 @@ docker compose down -v     # stop and delete all volumes (clean reset)
 keycloak-lab/
 ├── docker-compose.yml
 ├── .env.example
-├── keycloak/import/   # realm-export.json, imported at startup
+├── keycloak/import/   # lab-realm.json, imported at startup
 ├── logging/           # Loki + Alloy (planned)
 ├── attack/            # Hydra brute-force scripts, lab use only (planned)
 ├── scripts/           # user provisioning, realm export/import (planned)
@@ -95,3 +95,15 @@ keycloak-lab/
 
 ## Security note
 Client secrets and passwords in this repository are lab-only values. In production they must be kept out of version control (environment files or a secrets manager), and Keycloak must run in production mode behind HTTPS.
+
+## Keycloak login monitoring
+
+From the repository root, start the lab with the logging overlay:
+
+```powershell
+docker compose -f docker-compose.yml -f logging/compose.logging.yml up -d
+```
+
+Grafana provisions the Loki data source and the **Keycloak login monitoring** dashboard automatically. In Explore, run `{app="keycloak"} |= "LOGIN"` after signing in to confirm ingestion.
+
+The realm export applies on first import. An existing PostgreSQL volume keeps its current realm data, so validate new realm imports using a separate disposable lab database.

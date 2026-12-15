@@ -32,7 +32,7 @@ Read this file and `README.md` before changing anything. It is written so that a
 
 ## 3. Rules for the realm file (most important)
 
-`keycloak/import/realm-export.json` holds the **entire** realm. Every export overwrites the whole file, and Git cannot merge two different exports. If two people export from different states, one person's work is lost.
+`keycloak/import/lab-realm.json` holds the **entire** realm. Every export overwrites the whole file, and Git cannot merge two different exports. If two people export from different states, one person's work is lost.
 
 Before any change in the Keycloak admin console:
 1. Tell the other member you are about to change the realm.
@@ -43,11 +43,15 @@ Before any change in the Keycloak admin console:
    ```
    Then run the two Gitea setup commands from the README.
 3. Make the change and test it.
-4. Export immediately and commit:
+4. Stop Keycloak, leave PostgreSQL running, and export from a one-off container:
    ```bash
-   docker exec keycloak /opt/keycloak/bin/kc.sh export --realm lab --users realm_file --file /tmp/realm-export.json
-   docker cp keycloak:/tmp/realm-export.json keycloak/import/realm-export.json
+   docker compose stop keycloak
+   docker compose run --name keycloak-realm-export --no-deps keycloak export --realm lab --users same_file --file /tmp/lab-realm.json
+   docker cp keycloak-realm-export:/tmp/lab-realm.json keycloak/import/lab-realm.json
+   docker rm keycloak-realm-export
+   docker compose start keycloak
    ```
+   Run the copy only after the export succeeds. Review the JSON for local accounts, credentials, and unwanted changes before committing. See the [Keycloak import and export guide](https://www.keycloak.org/server/importExport).
 5. Open a pull request and tell the other member.
 
 Never:

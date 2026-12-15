@@ -34,7 +34,7 @@ services:
       - "8080:8080"   # giao diện + OIDC
       - "9000:9000"   # health / metrics
     volumes:
-      - ./keycloak/import:/opt/keycloak/data/import:ro   # realm-export.json (Bước 1)
+      - ./keycloak/import:/opt/keycloak/data/import:ro   # lab-realm.json (startup import)
     depends_on:
       postgres:
         condition: service_healthy
