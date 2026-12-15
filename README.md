@@ -7,7 +7,7 @@ Next-Generation Networks course – midterm project, Topic 12.
 
 | Service | URL | Role |
 |---|---|---|
-| Keycloak | http://keycloak:8080 | Identity Provider (realm `lab`) |
+| Keycloak | https://keycloak:8443 | Identity Provider (realm `lab`) |
 | PostgreSQL | internal only | Keycloak database |
 | Grafana | http://localhost:3000 | Service Provider 1 (OIDC) |
 | Gitea | http://localhost:3001 | Service Provider 2 (OIDC) |
@@ -27,6 +27,21 @@ All containers share the Docker network `keycloak-lab`.
     echo "127.0.0.1 keycloak" | sudo tee -a /etc/hosts
     ```
 
+- A self-signed TLS certificate for Keycloak (run once from the repository root; files go to `certs/`, which is not committed):
+  ```powershell
+  docker run --rm -v "${PWD}/certs:/certs" --entrypoint sh alpine/openssl -c "openssl req -x509 -newkey rsa:2048 -nodes -days 365 -keyout /certs/keycloak.key -out /certs/keycloak.crt -subj /CN=keycloak -addext subjectAltName=DNS:keycloak,DNS:localhost,IP:127.0.0.1 -addext basicConstraints=critical,CA:TRUE -addext extendedKeyUsage=serverAuth && chmod 644 /certs/keycloak.key"
+  ```
+- Trust the certificate in the browser:
+  - Windows (PowerShell, current user, no admin needed; accept the security prompt, then restart the browser):
+    ```powershell
+    Import-Certificate -FilePath .\certs\keycloak.crt -CertStoreLocation Cert:\CurrentUser\Root
+    ```
+  - Linux (Debian/Ubuntu):
+    ```bash
+    sudo cp certs/keycloak.crt /usr/local/share/ca-certificates/keycloak-lab.crt && sudo update-ca-certificates
+    ```
+  Grafana and Gitea trust it automatically through the mounted `certs/keycloak.crt`.
+
 ## Quick start
 ```bash
 cp .env.example .env
@@ -38,21 +53,21 @@ Keycloak takes about 30–60 seconds to become ready. The realm `lab` (users, ro
 Run once after the first `docker compose up -d`:
 ```bash
 docker exec -u git gitea gitea admin user create --admin --username gitea-admin --password ChangeMe_Gitea123 --email admin@lab.local --must-change-password=false
-docker exec -u git gitea gitea admin auth add-oauth --name keycloak --provider openidConnect --key gitea --secret e17vP7kNhrZVBg1rEBB1Ae3EGOZriPWW --auto-discover-url http://keycloak:8080/realms/lab/.well-known/openid-configuration
+docker exec -u git gitea gitea admin auth add-oauth --name keycloak --provider openidConnect --key gitea --secret e17vP7kNhrZVBg1rEBB1Ae3EGOZriPWW --auto-discover-url https://keycloak:8443/realms/lab/.well-known/openid-configuration
 ```
 The name `keycloak` must stay unchanged: it is part of the redirect URI registered in Keycloak (`/user/oauth2/keycloak/callback`).
 
 ## Verification
 ```bash
 docker compose ps
-curl http://localhost:9000/health/ready
-curl http://keycloak:8080/realms/lab/.well-known/openid-configuration
+curl https://localhost:9000/health/ready
+curl https://keycloak:8443/realms/lab/.well-known/openid-configuration
 ```
 On Windows PowerShell, use `curl.exe` instead of `curl`.
 
 - `docker compose ps`: `kc-postgres` and `keycloak` are `healthy`; `grafana` and `gitea` are `running`.
 - Health endpoint returns `"status": "UP"`.
-- Discovery document contains `"issuer":"http://keycloak:8080/realms/lab"`.
+- Discovery document contains `"issuer":"https://keycloak:8443/realms/lab"`.
 
 ### SSO test
 1. Open a private browser window and go to http://localhost:3000, click **Sign in with Keycloak**, log in as `alice`.
