@@ -22,7 +22,7 @@ Read this file and `README.md` before changing anything. It is written so that a
 | Password policy | Done | Nam | Set a weak password for a test user and it is rejected |
 | Brute-force detection | Done | Nam | 5 wrong passwords for `bob` → temporary lockout |
 | RBAC: Keycloak role `admin` → Grafana Admin, `viewer` → Grafana Viewer | Done | Nam | Grafana → Administration → Users shows the roles |
-| HTTPS (self-signed) on Keycloak | To do | Nam | |
+| HTTPS (self-signed) on Keycloak | Done | Nam | Browser shows a trusted lock on `https://keycloak:8443` |
 | Clean-machine re-run, final README | To do | Nam | |
 | Keycloak event logging + Loki + Grafana Alloy, dashboard/alert for failed logins | To do | **Thịnh** | |
 | Hydra brute-force scenario (`attack/`), logs and screenshots | To do | **Thịnh** | |
@@ -68,7 +68,7 @@ Never:
 
 ## 5. Lab notes
 
-- Always use `http://keycloak:8080` for Keycloak, never `localhost:8080`. The hosts entry `127.0.0.1 keycloak` is required (see README). Mixing the two names breaks SSO cookies and token exchange.
+- Always use `https://keycloak:8443` for Keycloak, never `localhost`. Port 8080 (plain HTTP) is not published. The hosts entry `127.0.0.1 keycloak` is required (see README). Mixing the two names breaks SSO cookies and token exchange.
 - Inside containers, `localhost` means the container itself. Containers reach each other by service name (`keycloak`, `grafana`, `gitea`, `postgres`) on the network `keycloak-lab`.
 - Grafana `admin` / `admin123` is the local break-glass account; normal users sign in with Keycloak.
 - Attack tools (Hydra) must run only inside the Docker network `keycloak-lab`.
@@ -82,7 +82,7 @@ Never:
 
 **Hydra (Thịnh):**
 - The browser login form uses dynamic URLs (session code, execution id), which makes a plain `http-post-form` attack unreliable.
-- A simpler target is the token endpoint with the password grant: `http://keycloak:8080/realms/lab/protocol/openid-connect/token`. This needs a client with **Direct access grants** enabled (create a dedicated lab client, e.g. `bruteforce-demo`, which is a realm change). Brute-force detection also applies to this endpoint.
+- A simpler target is the token endpoint with the password grant: `https://keycloak:8443/realms/lab/protocol/openid-connect/token`. This needs a client with **Direct access grants** enabled (create a dedicated lab client, e.g. `bruteforce-demo`, which is a realm change). Brute-force detection also applies to this endpoint.
 - Evidence: Hydra output, Keycloak event `LOGIN_ERROR` / user temporarily locked, the Grafana panel.
 - Note the security trade-off in the report: enabling direct access grants is for the lab demo only.
 
